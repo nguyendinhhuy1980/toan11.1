@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hình Học Không Gian THPT 3D - Chuẩn SGK | © NDHUY</title>
+  <style>
+    :root {
+      --navy: #1E3A8A;
+      --navy-dark: #152C6B;
+      --teal: #0D9488;
+      --teal-light: #14B8A6;
+      --bg: #F1F5F9;
+      --panel: #FFFFFF;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #CBD5E1;
+      --danger: #DC2626;
+      --accent: #D97706;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--navy), var(--teal));
+      color: #fff;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      z-index: 10;
+    }
+    .brand { display: flex; flex-direction: column; }
+    .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.3px; }
+    .brand span { font-size: 0.78rem; opacity: 0.92; }
+
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      border: none;
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn-light { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.35); }
+    .btn-light.active { background: #fff; color: var(--navy); }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-teal { background: var(--teal); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline.active { background: #E0F2FE; border-color: var(--navy); color: var(--navy); }
+    .btn-danger { background: #FEE2E2; color: var(--danger); border: 1px solid #FCA5A5; }
+
+    .main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 305px 1fr 310px;
+      gap: 0;
+      overflow: hidden;
+    }
+    body.present-mode .main { grid-template-columns: 0 1fr 0; }
+    body.present-mode .sidebar { display: none; }
+
+    .sidebar {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sidebar.right { border-right: none; border-left: 1px solid var(--border); }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      background: #fff;
+    }
+    .card-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--navy);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #E2E8F0;
+      padding-bottom: 5px;
+    }
+
+    select, input[type="number"], input[type="text"] {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      color: var(--text);
+      background: #fff;
+      user-select: text;
+    }
+    .param-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    .param-item label { display: block; font-size: 0.74rem; color: var(--muted); margin-bottom: 2px; font-weight: 600; }
+
+    .vertex-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      max-height: 125px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .vertex-chip {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 6px;
+      padding: 4px;
+    }
+    .vertex-chip.aux { background: #FEF2F2; border-color: #FECACA; }
+    .vertex-chip span {
+      font-size: 0.65rem;
+      color: var(--muted);
+      font-weight: 700;
+      text-align: center;
+    }
+    .vertex-chip input {
+      padding: 3px 4px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: var(--navy);
+    }
+    .vertex-chip.aux input { color: #B91C1C; }
+
+    .formula-box {
+      background: #F8FAFC;
+      border-left: 3px solid var(--teal);
+      padding: 8px;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      border-radius: 0 6px 6px 0;
+    }
+
+    .tool-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .tool-grid .btn { padding: 6px 8px; font-size: 0.78rem; justify-content: flex-start; }
+    .color-row { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 0.78rem; }
+    .color-dot {
+      width: 20px; height: 20px; border-radius: 50%; cursor: pointer;
+      border: 2px solid transparent; transition: transform 0.1s;
+    }
+    .color-dot.active { border-color: #0F172A; transform: scale(1.15); }
+
+    .canvas-wrap {
+      position: relative;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background-image: radial-gradient(#E2E8F0 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+    canvas:active { cursor: grabbing; }
+
+    .hud-top {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      pointer-events: none;
+    }
+    .badge {
+      background: rgba(255,255,255,0.92);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--navy);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+    .badge.teal { color: var(--teal); border-color: #99F6E4; background: #F0FDFA; }
+
+    .watermark {
+      position: absolute;
+      bottom: 10px;
+      right: 14px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: rgba(30, 58, 138, 0.45);
+      pointer-events: none;
+      text-align: right;
+    }
+    .status-bar {
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      background: rgba(15, 23, 42, 0.88);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      pointer-events: none;
+      max-width: 65%;
+    }
+
+    .exercise-item {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px;
+      margin-bottom: 6px;
+      cursor: pointer;
+      transition: background 0.15s;
+      font-size: 0.8rem;
+    }
+    .exercise-item:hover { background: #F1F5F9; }
+    .exercise-item.active { background: #EFF6FF; border-color: var(--navy); }
+    .exercise-item strong { color: var(--navy); display: block; margin-bottom: 2px; }
+
+    .step-box {
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-radius: 6px;
+      padding: 8px;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      min-height: 75px;
+      margin-top: 8px;
+    }
+    .step-controls { display: flex; gap: 6px; margin-top: 8px; }
+    .step-controls .btn { flex: 1; justify-content: center; }
+
+    .chk-row { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; margin-top: 6px; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>📐 HÌNH HỌC KHÔNG GIAN THPT 3D (CHUẨN SGK)</h1>
+    <span>Biên soạn: Thầy Nguyễn Đình Huy - GV Toán Trường THPT Quảng Trị | © NDHUY</span>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-light active" id="btnSGKMode" onclick="setSGKView()">📐 Chuẩn SGK (Song song)</button>
+    <button class="btn btn-light" id="btnFreeMode" onclick="toggleLock()">🔓 Xoay 3D tự do</button>
+    <button class="btn btn-light" onclick="exportPNG()">🖼️ Xuất PNG</button>
+    <button class="btn btn-light" id="btnPresent" onclick="togglePresent()">🖥️ Trình chiếu</button>
+  </div>
+</header>
+
+<div class="main">
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar">
+    <div class="card">
+      <div class="card-title">1. Chọn khối hình không gian</div>
+      <select id="shapeSelect" onchange="changeShape(this.value)">
+        <optgroup label="Khối đa diện">
+          <option value="chop_tam_giac">Hình chóp tam giác S.ABC</option>
+          <option value="chop_tu_giac_vuong" selected>Hình chóp S.ABCD (đáy vuông/hcn)</option>
+          <option value="chop_tu_giac_deu">Hình chóp tứ giác đều S.ABCD</option>
+          <option value="chop_sa_vuong">Hình chóp S.ABCD (SA ⊥ đáy)</option>
+          <option value="lang_tru_tam_giac">Lăng trụ đứng tam giác ABC.A'B'C'</option>
+          <option value="hop_chu_nhat">Hình hộp chữ nhật ABCD.A'B'C'D'</option>
+          <option value="lap_phuong">Hình lập phương ABCD.A'B'C'D'</option>
+          <option value="tu_dien_deu">Tứ diện đều ABCD</option>
+        </optgroup>
+        <optgroup label="Khối tròn xoay">
+          <option value="hinh_tru">Hình trụ</option>
+          <option value="hinh_non">Hình nón</option>
+          <option value="hinh_cau">Hình cầu</option>
+          <option value="non_cut">Hình nón cụt</option>
+        </optgroup>
+      </select>
+
+      <div class="param-grid" id="paramContainer">
+        <div class="param-item">
+          <label id="lblA">Cạnh đáy a</label>
+          <input type="number" id="inpA" value="4" min="1" max="12" step="0.5" oninput="updateParams()" />
+        </div>
+        <div class="param-item">
+          <label id="lblB">Cạnh đáy b</label>
+          <input type="number" id="inpB" value="3" min="1" max="12" step="0.5" oninput="updateParams()" />
+        </div>
+        <div class="param-item">
+          <label id="lblH">Chiều cao h</label>
+          <input type="number" id="inpH" value="5" min="1" max="12" step="0.5" oninput="updateParams()" />
+        </div>
+        <div class="param-item">
+          <label>Tỉ lệ nghiêng đáy (k)</label>
+          <input type="number" id="inpK" value="0.5" min="0.25" max="0.85" step="0.05" oninput="render()" />
+        </div>
+      </div>
+
+      <label class="chk-row"><input type="checkbox" id="chkLabels" checked onchange="render()" /> Hiện tên đỉnh & điểm phụ</label>
+      <label class="chk-row"><input type="checkbox" id="chkHidden" checked onchange="render()" /> Tự động vẽ nét đứt cạnh khuất</label>
+      <label class="chk-row"><input type="checkbox" id="chkRightAngle" checked onchange="render()" /> Hiện ký hiệu góc vuông chuẩn SGK</label>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>2. Đổi tên các đỉnh & điểm phụ</span>
+        <button class="btn btn-outline" style="padding:2px 6px;font-size:0.68rem;" onclick="resetLabels()">Mặc định</button>
+      </div>
+      <div class="vertex-grid" id="vertexEditor"></div>
+      <div style="font-size:0.71rem;color:var(--muted);margin-top:5px;">
+        Mẹo: Gõ trực tiếp vào ô trên hoặc dùng công cụ <b>✎ Sửa tên đỉnh</b> rồi nhấn thẳng vào điểm trên hình.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">3. Thông số tính toán nhanh</div>
+      <div class="formula-box" id="metricBox"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">4. Công cụ dựng hình phụ</div>
+      <div class="tool-grid">
+        <button class="btn btn-outline active" id="tool_rotate" onclick="setTool('rotate')">🖐 Xoay / Xem</button>
+        <button class="btn btn-outline" id="tool_rename" onclick="setTool('rename')">✎ Sửa tên đỉnh</button>
+        <button class="btn btn-outline" id="tool_point" onclick="setTool('point')">📍 Điểm bất kì</button>
+        <button class="btn btn-outline" id="tool_segment" onclick="setTool('segment')">📏 Đoạn thẳng</button>
+        <button class="btn btn-outline" id="tool_line" onclick="setTool('line')">↔ Đường thẳng</button>
+        <button class="btn btn-outline" id="tool_intersect" onclick="setTool('intersect')">✕ Giao điểm</button>
+        <button class="btn btn-outline" id="tool_midpoint" onclick="setTool('midpoint')">• Trung điểm</button>
+        <button class="btn btn-outline" id="tool_centroid" onclick="setTool('centroid')">▲ Trọng tâm Δ</button>
+        <button class="btn btn-outline" id="tool_poly" onclick="setTool('poly')" style="grid-column: span 2; justify-content: center;">⬟ Tô mặt phẳng / thiết diện (3 điểm)</button>
+      </div>
+
+      <div class="color-row">
+        <span>Màu:</span>
+        <div class="color-dot active" style="background:#DC2626" onclick="setColor('#DC2626', this)"></div>
+        <div class="color-dot" style="background:#1E3A8A" onclick="setColor('#1E3A8A', this)"></div>
+        <div class="color-dot" style="background:#0D9488" onclick="setColor('#0D9488', this)"></div>
+        <div class="color-dot" style="background:#D97706" onclick="setColor('#D97706', this)"></div>
+        <div class="color-dot" style="background:#7C3AED" onclick="setColor('#7C3AED', this)"></div>
+      </div>
+
+      <div class="color-row">
+        <span>Kiểu nét:</span>
+        <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+          <input type="radio" name="lineStyle" value="solid" checked /> Liền
+        </label>
+        <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+          <input type="radio" name="lineStyle" value="dashed" /> Đứt
+        </label>
+      </div>
+
+      <div style="display:flex;gap:6px;margin-top:8px;">
+        <button class="btn btn-outline" style="flex:1;justify-content:center;" onclick="undoAux()">↩ Hoàn tác</button>
+        <button class="btn btn-danger" style="flex:1;justify-content:center;" onclick="clearAux()">🗑️ Xóa phụ</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CANVAS -->
+  <main class="canvas-wrap" id="canvasWrap">
+    <div class="hud-top">
+      <div class="badge teal" id="projBadge">Phép chiếu: Song song (Bảo toàn song song & tỉ lệ SGK)</div>
+      <div class="badge" id="angleBadge">Góc nghiêng mặt đáy: 45° | k = 0.50</div>
+    </div>
+    <canvas id="scene"></canvas>
+    <div class="status-bar" id="statusBar">Sẵn sàng. Kéo chuột để xoay 3D hoặc chọn công cụ dựng hình phụ bên trái.</div>
+    <div class="watermark">Thầy Nguyễn Đình Huy - GV Toán Trường THPT Quảng Trị<br>© NDHUY</div>
+  </main>
+
+  <!-- RIGHT SIDEBAR -->
+  <aside class="sidebar right">
+    <div class="card">
+      <div class="card-title">Kho bài tập mẫu GDPT 2018</div>
+      <div id="exerciseList"></div>
+    </div>
+
+    <div class="card" id="solutionCard">
+      <div class="card-title">
+        <span>Hướng dẫn giải từng bước</span>
+        <span id="stepCounter" style="color:var(--teal)">0/0</span>
+      </div>
+      <div id="exProblem" style="font-size:0.81rem;font-weight:600;color:#1E293B;line-height:1.45;">
+        Chọn một bài tập phía trên để tải hình vẽ chuẩn SGK và trình chiếu lời giải từng bước.
+      </div>
+      <div class="step-box" id="stepText">Chưa có bước nào được chọn.</div>
+      <div class="step-controls">
+        <button class="btn btn-outline" onclick="prevStep()">◀ Bước trước</button>
+        <button class="btn btn-teal" onclick="nextStep()">Bước sau ▶</button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script>
+const canvas = document.getElementById('scene');
+const ctx = canvas.getContext('2d');
+
+let state = {
+  shape: 'chop_tu_giac_vuong',
+  a: 4, b: 3, h: 5,
+  sgkMode: true,
+  locked: false,
+  yaw: -0.58,
+  pitch: 0.36,
+  scale: 46,
+  tool: 'rotate',
+  color: '#DC2626',
+  selectedPts: [],
+  vertices: [],
+  defaultNames: [],
+  edges: [],
+  faces: [],
+  rightAngles: [],
+  auxPoints: [],
+  auxLines: [], // {p1, p2, color, dashed, isInfinite}
+  auxPolys: [],
+  activeEx: null,
+  stepIdx: 0
+};
+
+function resize() {
+  const wrap = document.getElementById('canvasWrap');
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = wrap.clientWidth * dpr;
+  canvas.height = wrap.clientHeight * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  render();
+}
+window.addEventListener('resize', resize);
+
+function project(p) {
+  const w = canvas.clientWidth;
+  const h = canvas.clientHeight;
+  const k = parseFloat(document.getElementById('inpK').value) || 0.5;
+  const s = state.scale * Math.min(w, h) / 480;
+
+  if (state.sgkMode) {
+    const ang = Math.PI * 0.75; // 135 độ chuẩn SGK
+    const sx = w / 2 + (p.x + p.y * k * Math.cos(ang)) * s;
+    const sy = h / 2 + 45 - (p.z + p.y * k * Math.sin(ang)) * s;
+    return { x: sx, y: sy, depth: -p.y };
+  } else {
+    const cy = Math.cos(state.yaw), sy_ = Math.sin(state.yaw);
+    const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+    const x1 = p.x * cy - p.y * sy_;
+    const y1 = p.x * sy_ + p.y * cy;
+    const z1 = p.z;
+    const y2 = y1 * cp - z1 * sp;
+    const z2 = y1 * sp + z1 * cp;
+    return {
+      x: w / 2 + x1 * s,
+      y: h / 2 + 40 - z2 * s,
+      depth: y2
+    };
+  }
+}
+
+// Chuyển đổi ngược tọa độ chuột 2D thành điểm 3D trên mặt phẳng đáy z = 0 (khi không dính vào cạnh)
+function unprojectToGround(mx, my) {
+  const w = canvas.clientWidth;
+  const h = canvas.clientHeight;
+  const k = parseFloat(document.getElementById('inpK').value) || 0.5;
+  const s = state.scale * Math.min(w, h) / 480;
+
+  if (state.sgkMode) {
+    const ang = Math.PI * 0.75;
+    const ca = k * Math.cos(ang);
+    const sa = k * Math.sin(ang);
+    const dx = (mx - w / 2) / s;
+    const dy = (h / 2 + 45 - my) / s;
+    const y = dy / sa;
+    const x = dx - y * ca;
+    return { x, y, z: 0 };
+  } else {
+    const cy = Math.cos(state.yaw), sy_ = Math.sin(state.yaw);
+    const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+    const x1 = (mx - w / 2) / s;
+    const z2 = (h / 2 + 40 - my) / s;
+    if (Math.abs(sp) < 0.05) return { x: x1 * cy, y: -x1 * sy_, z: 0 };
+    const y1 = z2 / sp;
+    const x = x1 * cy + y1 * sy_;
+    const y = -x1 * sy_ + y1 * cy;
+    return { x, y, z: 0 };
+  }
+}
+
+function buildShape(preserveNames = false) {
+  const oldNames = preserveNames ? state.vertices.map(v => v.name) : [];
+  const a = state.a, b = state.b, h = state.h;
+  state.vertices = [];
+  state.edges = [];
+  state.faces = [];
+  state.rightAngles = [];
+
+  const V = (name, x, y, z) => ({ name, x, y, z, isAux: false });
+
+  if (state.shape === 'chop_tu_giac_vuong') {
+    const hw = a / 2, hd = b / 2;
+    state.vertices = [
+      V('A', -hw, -hd, 0), V('B', hw, -hd, 0),
+      V('C', hw, hd, 0),   V('D', -hw, hd, 0),
+      V('S', -hw, -hd, h)
+    ];
+    state.edges = [
+      {a:0,b:1},{a:1,b:2},{a:2,b:3},{a:3,b:0},
+      {a:4,b:0},{a:4,b:1},{a:4,b:2},{a:4,b:3}
+    ];
+    state.faces = [[0,1,2,3],[4,0,1],[4,1,2],[4,2,3],[4,3,0]];
+    state.rightAngles = [{v:0,p1:1,p2:4},{v:0,p1:3,p2:4},{v:0,p1:1,p2:3}];
+    updateMetrics(`Đáy HCN: ${a} × ${b} | h = ${h}`, `S<sub>đáy</sub> = ${(a*b).toFixed(2)}`, `V = ⅓·S<sub>đáy</sub>·h = ${((a*b*h)/3).toFixed(2)}`);
+  } else if (state.shape === 'chop_sa_vuong') {
+    const hw = a / 2, hd = b / 2;
+    state.vertices = [
+      V('A', -hw, -hd, 0), V('B', hw, -hd, 0),
+      V('C', hw, hd, 0),   V('D', -hw, hd, 0),
+      V('S', -hw, -hd, h)
+    ];
+    state.edges = [
+      {a:0,b:1},{a:1,b:2},{a:2,b:3},{a:3,b:0},
+      {a:4,b:0},{a:4,b:1},{a:4,b:2},{a:4,b:3}
+    ];
+    state.faces = [[0,1,2,3],[4,0,1],[4,1,2],[4,2,3],[4,3,0]];
+    state.rightAngles = [{v:0,p1:1,p2:4},{v:0,p1:3,p2:4}];
+    updateMetrics(`SA ⊥ (ABCD), a = ${a}, b = ${b}, SA = ${h}`, `S<sub>đáy</sub> = ${(a*b).toFixed(2)}`, `V = ${((a*b*h)/3).toFixed(2)}`);
+  } else if (state.shape === 'chop_tu_giac_deu') {
+    const hw = a / 2;
+    state.vertices = [
+      V('A', -hw, -hw, 0), V('B', hw, -hw, 0),
+      V('C', hw, hw, 0),   V('D', -hw, hw, 0),
+      V('S', 0, 0, h),     V('O', 0, 0, 0)
+    ];
+    state.edges = [
+      {a:0,b:1},{a:1,b:2},{a:2,b:3},{a:3,b:0},
+      {a:4,b:0},{a:4,b:1},{a:4,b:2},{a:4,b:3},
+      {a:4,b:5,forceDashed:true},{a:0,b:2,forceDashed:true},{a:1,b:3,forceDashed:true}
+    ];
+    state.faces = [[0,1,2,3],[4,0,1],[4,1,2],[4,2,3],[4,3,0]];
+    state.rightAngles = [{v:5,p1:1,p2:4}];
+    const d = Math.hypot(hw, h);
+    updateMetrics(`Chóp tứ giác đều: a = ${a}, h = ${h}`, `S<sub>xq</sub> = 2·a·d = ${(2*a*d).toFixed(2)}`, `V = ${((a*a*h)/3).toFixed(2)}`);
+  } else if (state.shape === 'chop_tam_giac') {
+    state.vertices = [
+      V('A', -a*0.55, -b*0.3, 0),
+      V('B', a*0.55, -b*0.3, 0),
+      V('C', 0, b*0.7, 0),
+      V('S', -a*0.1, -b*0.05, h)
+    ];
+    state.edges = [{a:0,b:1},{a:1,b:2},{a:2,b:0},{a:3,b:0},{a:3,b:1},{a:3,b:2}];
+    state.faces = [[0,1,2],[3,0,1],[3,1,2],[3,2,0]];
+    const sd = (a*b*0.5);
+    updateMetrics(`Chóp tam giác S.ABC`, `S<sub>đáy</sub> ≈ ${sd.toFixed(2)}`, `V ≈ ${((sd*h)/3).toFixed(2)}`);
+  } else if (state.shape === 'tu_dien_deu') {
+    const r = a / Math.sqrt(3);
+    const ht = a * Math.sqrt(2/3);
+    state.vertices = [
+      V('B', -a/2, -r/2, 0),
+      V('C', a/2, -r/2, 0),
+      V('D', 0, r, 0),
+      V('A', 0, 0, ht)
+    ];
+    state.edges = [{a:0,b:1},{a:1,b:2},{a:2,b:0},{a:3,b:0},{a:3,b:1},{a:3,b:2}];
+    state.faces = [[0,1,2],[3,0,1],[3,1,2],[3,2,0]];
+    updateMetrics(`Tứ diện đều cạnh a = ${a}`, `S<sub>tp</sub> = a²√3 = ${(a*a*Math.sqrt(3)).toFixed(2)}`, `V = a³√2/12 = ${(Math.pow(a,3)*Math.SQRT2/12).toFixed(2)}`);
+  } else if (state.shape === 'hop_chu_nhat' || state.shape === 'lap_phuong') {
+    const ax = a, by = state.shape === 'lap_phuong' ? a : b, cz = state.shape === 'lap_phuong' ? a : h;
+    const hw = ax/2, hd = by/2;
+    state.vertices = [
+      V('A', -hw,-hd,0), V('B', hw,-hd,0), V('C', hw,hd,0), V('D', -hw,hd,0),
+      V("A'", -hw,-hd,cz), V("B'", hw,-hd,cz), V("C'", hw,hd,cz), V("D'", -hw,hd,cz)
+    ];
+    state.edges = [
+      {a:0,b:1},{a:1,b:2},{a:2,b:3},{a:3,b:0},
+      {a:4,b:5},{a:5,b:6},{a:6,b:7},{a:7,b:4},
+      {a:0,b:4},{a:1,b:5},{a:2,b:6},{a:3,b:7}
+    ];
+    state.faces = [[0,1,2,3],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]];
+    state.rightAngles = [{v:0,p1:1,p2:4},{v:0,p1:1,p2:3}];
+    const vol = ax*by*cz;
+    const stp = 2*(ax*by + by*cz + cz*ax);
+    updateMetrics(state.shape === 'lap_phuong' ? `Lập phương cạnh a = ${ax}` : `Hộp chữ nhật: ${ax}×${by}×${cz}`, `S<sub>tp</sub> = ${stp.toFixed(2)}`, `V = ${vol.toFixed(2)}`);
+  } else if (state.shape === 'lang_tru_tam_giac') {
+    state.vertices = [
+      V('A', -a*0.5, -b*0.35, 0), V('B', a*0.5, -b*0.35, 0), V('C', 0, b*0.65, 0),
+      V("A'", -a*0.5, -b*0.35, h), V("B'", a*0.5, -b*0.35, h), V("C'", 0, b*0.65, h)
+    ];
+    state.edges = [
+      {a:0,b:1},{a:1,b:2},{a:2,b:0},
+      {a:3,b:4},{a:4,b:5},{a:5,b:3},
+      {a:0,b:3},{a:1,b:4},{a:2,b:5}
+    ];
+    state.faces = [[0,1,2],[3,4,5],[0,1,4,3],[1,2,5,4],[2,0,3,5]];
+    const sd = (a*b*0.5);
+    updateMetrics(`Lăng trụ đứng tam giác`, `S<sub>đáy</sub> ≈ ${sd.toFixed(2)}`, `V = S<sub>đáy</sub>·h ≈ ${(sd*h).toFixed(2)}`);
+  } else if (state.shape === 'hinh_tru') {
+    const r = a / 2;
+    state.vertices = [V('O', 0, 0, 0), V("O'", 0, 0, h)];
+    updateMetrics(`Hình trụ: R = ${r}, h = ${h}`, `S<sub>xq</sub> = 2πRh = ${(2*Math.PI*r*h).toFixed(2)}`, `V = πR²h = ${(Math.PI*r*r*h).toFixed(2)}`);
+  } else if (state.shape === 'hinh_non') {
+    const r = a / 2, l = Math.hypot(r, h);
+    state.vertices = [V('O', 0, 0, 0), V('S', 0, 0, h)];
+    updateMetrics(`Hình nón: R = ${r}, h = ${h}, l = ${l.toFixed(2)}`, `S<sub>xq</sub> = πRl = ${(Math.PI*r*l).toFixed(2)}`, `V = ⅓πR²h = ${(Math.PI*r*r*h/3).toFixed(2)}`);
+  } else if (state.shape === 'hinh_cau') {
+    const r = a / 2;
+    state.vertices = [V('O', 0, 0, h/2)];
+    updateMetrics(`Hình cầu: R = ${r}`, `S<sub>cầu</sub> = 4πR² = ${(4*Math.PI*r*r).toFixed(2)}`, `V = 4/3·πR³ = ${(4/3*Math.PI*r*r*r).toFixed(2)}`);
+  } else if (state.shape === 'non_cut') {
+    const R = a / 2, r = b / 2, l = Math.hypot(R - r, h);
+    state.vertices = [V('O', 0, 0, 0), V("O'", 0, 0, h)];
+    updateMetrics(`Nón cụt: R=${R}, r=${r}, h=${h}`, `S<sub>xq</sub> = π(R+r)l = ${(Math.PI*(R+r)*l).toFixed(2)}`, `V = ⅓πh(R²+Rr+r²) = ${(Math.PI*h*(R*R+R*r+r*r)/3).toFixed(2)}`);
+  }
+
+  state.defaultNames = state.vertices.map(v => v.name);
+  if (preserveNames && oldNames.length === state.vertices.length) {
+    state.vertices.forEach((v, i) => v.name = oldNames[i]);
+  }
+  renderVertexEditor();
+  render();
+}
+
+function renderVertexEditor() {
+  const el = document.getElementById('vertexEditor');
+  const all = [
+    ...state.vertices.map((v, i) => ({ v, isAux: false, idx: i })),
+    ...state.auxPoints.map((v, i) => ({ v, isAux: true, idx: i }))
+  ];
+  el.innerHTML = all.map(item => `
+    <div class="vertex-chip ${item.isAux ? 'aux' : ''}">
+      <span>${item.isAux ? 'Phụ' : state.defaultNames[item.idx] || ('Đ' + (item.idx+1))}</span>
+      <input type="text" maxlength="5" value="${item.v.name.replace(/"/g, '&quot;')}"
+        oninput="renameVertex(${item.isAux}, ${item.idx}, this.value)" />
+    </div>
+  `).join('');
+}
+
+function renameVertex(isAux, idx, newName) {
+  if (isAux) {
+    if (state.auxPoints[idx]) state.auxPoints[idx].name = newName;
+  } else {
+    if (state.vertices[idx]) state.vertices[idx].name = newName;
+  }
+  render();
+}
+
+function resetLabels() {
+  state.vertices.forEach((v, i) => {
+    if (state.defaultNames[i]) v.name = state.defaultNames[i];
+  });
+  renderVertexEditor();
+  render();
+}
+
+function updateMetrics(l1, l2, l3) {
+  document.getElementById('metricBox').innerHTML = `${l1}<br>${l2}<br><strong>${l3}</strong>`;
+}
+
+// Back-face Culling cho nét đứt tự động chuẩn xác ở mọi góc xoay
+function isFaceFront(face) {
+  let cx = 0, cy = 0, cz = 0;
+  state.vertices.forEach(v => { cx += v.x; cy += v.y; cz += v.z; });
+  cx /= state.vertices.length;
+  cy /= state.vertices.length;
+  cz /= state.vertices.length;
+
+  const v0 = state.vertices[face[0]];
+  const v1 = state.vertices[face[1]];
+  const v2 = state.vertices[face[2]];
+
+  const ax = v1.x - v0.x, ay = v1.y - v0.y, az = v1.z - v0.z;
+  const bx = v2.x - v0.x, by = v2.y - v0.y, bz = v2.z - v0.z;
+  let nx = ay * bz - az * by;
+  let ny = az * bx - ax * bz;
+  let nz = ax * by - ay * bx;
+
+  const fx = (v0.x + v1.x + v2.x) / 3 - cx;
+  const fy = (v0.y + v1.y + v2.y) / 3 - cy;
+  const fz = (v0.z + v1.z + v2.z) / 3 - cz;
+  if (nx * fx + ny * fy + nz * fz < 0) {
+    nx = -nx; ny = -ny; nz = -nz;
+  }
+
+  const o = project({ x: 0, y: 0, z: 0 });
+  const nEnd = project({ x: nx, y: ny, z: nz });
+  return (nEnd.depth - o.depth) >= 0;
+}
+
+function isEdgeHidden(edge) {
+  if (edge.forceDashed) return true;
+  if (edge.forceSolid) return false;
+  if (!document.getElementById('chkHidden').checked) return false;
+
+  if (state.sgkMode) {
+    if (state.shape.includes('chop') || state.shape === 'hop_chu_nhat' || state.shape === 'lap_phuong') {
+      if (edge.a === 0 || edge.b === 0) return true;
+    }
+    if (state.shape === 'tu_dien_deu' || state.shape === 'chop_tam_giac' || state.shape === 'lang_tru_tam_giac') {
+      if ((edge.a === 0 && edge.b === 1) || (edge.a === 1 && edge.b === 0)) return true;
+    }
+    return false;
+  }
+
+  const adjFaces = state.faces.filter(f => f.includes(edge.a) && f.includes(edge.b));
+  if (adjFaces.length === 0) return false;
+  return !adjFaces.some(f => isFaceFront(f));
+}
+
+function drawRightAngle(v, p1, p2) {
+  const pv = project(v), pp1 = project(p1), pp2 = project(p2);
+  const len = 13;
+  const dx1 = pp1.x - pv.x, dy1 = pp1.y - pv.y, d1 = Math.hypot(dx1, dy1) || 1;
+  const dx2 = pp2.x - pv.x, dy2 = pp2.y - pv.y, d2 = Math.hypot(dx2, dy2) || 1;
+  const u1x = (dx1 / d1) * len, u1y = (dy1 / d1) * len;
+  const u2x = (dx2 / d2) * len, u2y = (dy2 / d2) * len;
+
+  ctx.save();
+  ctx.strokeStyle = '#0D9488';
+  ctx.lineWidth = 1.4;
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.moveTo(pv.x + u1x, pv.y + u1y);
+  ctx.lineTo(pv.x + u1x + u2x, pv.y + u1y + u2y);
+  ctx.lineTo(pv.x + u2x, pv.y + u2y);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawCurvedShapes() {
+  const a = state.a, b = state.b, h = state.h;
+  const r = a / 2;
+  const k = parseFloat(document.getElementById('inpK').value) || 0.5;
+  const s = state.scale * Math.min(canvas.clientWidth, canvas.clientHeight) / 480;
+
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#0F172A';
+
+  if (state.shape === 'hinh_tru' || state.shape === 'hinh_non' || state.shape === 'non_cut') {
+    const o = project({x:0, y:0, z:0});
+    const rx = r * s;
+    const ry = rx * (0.28 + k * 0.14);
+
+    ctx.setLineDash([6, 5]);
+    ctx.beginPath();
+    ctx.ellipse(o.x, o.y, rx, ry, 0, Math.PI, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.ellipse(o.x, o.y, rx, ry, 0, 0, Math.PI);
+    ctx.stroke();
+
+    if (state.shape === 'hinh_tru') {
+      const o2 = project({x:0, y:0, z:h});
+      ctx.beginPath();
+      ctx.ellipse(o2.x, o2.y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(o.x - rx, o.y); ctx.lineTo(o2.x - rx, o2.y);
+      ctx.moveTo(o.x + rx, o.y); ctx.lineTo(o2.x + rx, o2.y);
+      ctx.stroke();
+      ctx.setLineDash([5, 4]); ctx.strokeStyle = '#0D9488';
+      ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(o2.x, o2.y); ctx.stroke();
+    } else if (state.shape === 'hinh_non') {
+      const tip = project({x:0, y:0, z:h});
+      ctx.beginPath();
+      ctx.moveTo(o.x - rx, o.y); ctx.lineTo(tip.x, tip.y);
+      ctx.moveTo(o.x + rx, o.y); ctx.lineTo(tip.x, tip.y);
+      ctx.stroke();
+      ctx.setLineDash([5, 4]); ctx.strokeStyle = '#0D9488';
+      ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(tip.x, tip.y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(o.x + rx, o.y); ctx.stroke();
+    } else {
+      const o2 = project({x:0, y:0, z:h});
+      const r2 = (b / 2) * s;
+      const ry2 = r2 * (0.28 + k * 0.14);
+      ctx.beginPath();
+      ctx.ellipse(o2.x, o2.y, r2, ry2, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(o.x - rx, o.y); ctx.lineTo(o2.x - r2, o2.y);
+      ctx.moveTo(o.x + rx, o.y); ctx.lineTo(o2.x + r2, o2.y);
+      ctx.stroke();
+      ctx.setLineDash([5, 4]); ctx.strokeStyle = '#0D9488';
+      ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(o2.x, o2.y); ctx.stroke();
+    }
+  } else if (state.shape === 'hinh_cau') {
+    const c = project({x:0, y:0, z:h/2});
+    const R = r * s;
+    const ry = R * 0.34;
+    ctx.beginPath(); ctx.arc(c.x, c.y, R, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([6, 5]);
+    ctx.beginPath(); ctx.ellipse(c.x, c.y, R, ry, 0, Math.PI, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.ellipse(c.x, c.y, R, ry, 0, 0, Math.PI); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+}
+
+function render() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  ctx.clearRect(0, 0, w, h);
+
+  const k = parseFloat(document.getElementById('inpK').value) || 0.5;
+  document.getElementById('angleBadge').textContent = state.sgkMode
+    ? `Góc nghiêng mặt đáy: 45° | Hệ số co k = ${k.toFixed(2)}`
+    : `Xoay 3D tự do (Phép chiếu trực giao song song)`;
+
+  // 1. Vẽ thiết diện phụ
+  state.auxPolys.forEach(poly => {
+    if (poly.pts.length < 3) return;
+    ctx.save();
+    ctx.fillStyle = poly.color + '33';
+    ctx.strokeStyle = poly.color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    poly.pts.forEach((p, idx) => {
+      const sp = project(p);
+      if (idx === 0) ctx.moveTo(sp.x, sp.y); else ctx.lineTo(sp.x, sp.y);
+    });
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  });
+
+  // 2. Vẽ hình chính
+  if (['hinh_tru','hinh_non','hinh_cau','non_cut'].includes(state.shape)) {
+    drawCurvedShapes();
+  } else {
+    state.edges.forEach(edge => {
+      const p1 = project(state.vertices[edge.a]);
+      const p2 = project(state.vertices[edge.b]);
+      const hidden = isEdgeHidden(edge);
+      ctx.save();
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = hidden ? 1.5 : 2.1;
+      ctx.setLineDash(hidden ? [7, 5] : []);
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    if (document.getElementById('chkRightAngle').checked) {
+      state.rightAngles.forEach(ra => {
+        drawRightAngle(state.vertices[ra.v], state.vertices[ra.p1], state.vertices[ra.p2]);
+      });
+    }
+  }
+
+  // 3. Vẽ đường phụ (đoạn thẳng hoặc đường thẳng kéo dài vô hạn)
+  state.auxLines.forEach(l => {
+    const p1 = project(l.p1), p2 = project(l.p2);
+    ctx.save();
+    ctx.strokeStyle = l.color;
+    ctx.lineWidth = l.isInfinite ? 1.8 : 2.2;
+    ctx.setLineDash(l.dashed ? [6, 4] : []);
+    ctx.beginPath();
+    if (l.isInfinite) {
+      const dx = p2.x - p1.x, dy = p2.y - p1.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const ext = Math.max(w, h) * 1.6;
+      const ux = dx / len, uy = dy / len;
+      ctx.moveTo(p1.x - ux * ext, p1.y - uy * ext);
+      ctx.lineTo(p2.x + ux * ext, p2.y + uy * ext);
+    } else {
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+    }
+    ctx.stroke();
+    ctx.restore();
+  });
+
+  // 4. Vẽ tất cả điểm & nhãn (đẩy nhãn ra ngoài tâm)
+  let cx = 0, cy = 0;
+  if (state.vertices.length > 0) {
+    state.vertices.forEach(v => {
+      const sp = project(v);
+      cx += sp.x; cy += sp.y;
+    });
+    cx /= state.vertices.length;
+    cy /= state.vertices.length;
+  } else {
+    cx = w / 2; cy = h / 2;
+  }
+
+  const allPts = [...state.vertices, ...state.auxPoints];
+  const showLabels = document.getElementById('chkLabels').checked;
+  allPts.forEach(pt => {
+    const sp = project(pt);
+    const isSel = state.selectedPts.includes(pt);
+    ctx.beginPath();
+    ctx.arc(sp.x, sp.y, isSel ? 6.5 : (pt.isAux ? 4.5 : 3.5), 0, Math.PI * 2);
+    ctx.fillStyle = isSel ? '#D97706' : (pt.isIntersect ? '#7C3AED' : (pt.isAux ? '#DC2626' : '#1E3A8A'));
+    ctx.fill();
+    if (isSel || pt.isIntersect) {
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    if (showLabels && pt.name) {
+      let dx = sp.x - cx, dy = sp.y - cy;
+      let dist = Math.hypot(dx, dy) || 1;
+      let lx = sp.x + (dx / dist) * 16;
+      let ly = sp.y + (dy / dist) * 16;
+      ctx.font = 'bold 14px "Segoe UI", Arial';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = pt.isIntersect ? '#6D28D9' : (pt.isAux ? '#B91C1C' : '#0F172A');
+      ctx.fillText(pt.name, lx, ly);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+    }
+  });
+}
+
+// Tính giao điểm 2 đường thẳng 3D (dạng gần nhất nếu hơi lệch số thực / kiểm tra đồng phẳng)
+function intersectLines3D(A, B, C, D) {
+  const u = { x: B.x - A.x, y: B.y - A.y, z: B.z - A.z };
+  const v = { x: D.x - C.x, y: D.y - C.y, z: D.z - C.z };
+  const w = { x: A.x - C.x, y: A.y - C.y, z: A.z - C.z };
+
+  const a = u.x*u.x + u.y*u.y + u.z*u.z;
+  const b = u.x*v.x + u.y*v.y + u.z*v.z;
+  const c = v.x*v.x + v.y*v.y + v.z*v.z;
+  const d = u.x*w.x + u.y*w.y + u.z*w.z;
+  const e = v.x*w.x + v.y*w.y + v.z*w.z;
+  const denom = a * c - b * b;
+
+  if (Math.abs(denom) < 1e-6) return { status: 'parallel' };
+
+  const s = (b * e - c * d) / denom;
+  const t = (a * e - b * d) / denom;
+
+  const P = { x: A.x + s * u.x, y: A.y + s * u.y, z: A.z + s * u.z };
+  const Q = { x: C.x + t * v.x, y: C.y + t * v.y, z: C.z + t * v.z };
+  const dist = Math.hypot(P.x - Q.x, P.y - Q.y, P.z - Q.z);
+
+  if (dist > 0.15) return { status: 'skew', dist };
+  return { status: 'ok', point: { x: (P.x + Q.x) / 2, y: (P.y + Q.y) / 2, z: (P.z + Q.z) / 2 } };
+}
+
+// Tìm điểm nằm gần nhất trên các cạnh/đường phụ để bắt dính điểm bất kì
+function snapPointToEdges(mx, my) {
+  let bestPt = null, minD = 16;
+  const checkSeg = (A, B) => {
+    const p1 = project(A), p2 = project(B);
+    const dx = p2.x - p1.x, dy = p2.y - p1.y;
+    const lenSq = dx*dx + dy*dy;
+    if (lenSq < 1) return;
+    let t = ((mx - p1.x)*dx + (my - p1.y)*dy) / lenSq;
+    t = Math.max(0, Math.min(1, t));
+    const px = p1.x + t*dx, py = p1.y + t*dy;
+    const d = Math.hypot(mx - px, my - py);
+    if (d < minD) {
+      minD = d;
+      bestPt = { x: A.x + t*(B.x - A.x), y: A.y + t*(B.y - A.y), z: A.z + t*(B.z - A.z) };
+    }
+  };
+  state.edges.forEach(e => checkSeg(state.vertices[e.a], state.vertices[e.b]));
+  state.auxLines.forEach(l => checkSeg(l.p1, l.p2));
+  return bestPt;
+}
+
+// Tương tác chuột
+let dragging = false, lastX = 0, lastY = 0;
+canvas.addEventListener('mousedown', e => {
+  if (state.tool !== 'rotate') { handleToolClick(e); return; }
+  dragging = true; lastX = e.clientX; lastY = e.clientY;
+});
+window.addEventListener('mouseup', () => dragging = false);
+window.addEventListener('mousemove', e => {
+  if (!dragging || state.locked) return;
+  if (state.sgkMode) {
+    state.sgkMode = false;
+    document.getElementById('btnSGKMode').classList.remove('active');
+    document.getElementById('btnFreeMode').classList.add('active');
+  }
+  state.yaw += (e.clientX - lastX) * 0.008;
+  state.pitch = Math.max(-1.2, Math.min(1.2, state.pitch + (e.clientY - lastY) * 0.008));
+  lastX = e.clientX; lastY = e.clientY;
+  render();
+});
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  state.scale = Math.max(18, Math.min(110, state.scale - e.deltaY * 0.04));
+  render();
+}, { passive: false });
+
+function findNearestPoint(e) {
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+  const all = [...state.vertices, ...state.auxPoints];
+  let best = null, minD = 22;
+  all.forEach(p => {
+    const sp = project(p);
+    const d = Math.hypot(sp.x - mx, sp.y - my);
+    if (d < minD) { minD = d; best = p; }
+  });
+  return best;
+}
+
+function handleToolClick(e) {
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+
+  // Công cụ thêm ĐIỂM BẤT KÌ
+  if (state.tool === 'point') {
+    const snapped = snapPointToEdges(mx, my);
+    const coords = snapped || unprojectToGround(mx, my);
+    const name = 'P' + (state.auxPoints.length + 1);
+    state.auxPoints.push({ name, x: coords.x, y: coords.y, z: coords.z, isAux: true });
+    renderVertexEditor();
+    document.getElementById('statusBar').textContent = snapped
+      ? `Đã tạo điểm ${name} nằm chính xác trên cạnh/đường thẳng.`
+      : `Đã tạo điểm ${name} trong mặt phẳng đáy (z = 0).`;
+    render();
+    return;
+  }
+
+  const pt = findNearestPoint(e);
+  if (!pt) return;
+
+  if (state.tool === 'rename') {
+    const newName = prompt(`Nhập tên mới cho đỉnh "${pt.name}":`, pt.name);
+    if (newName !== null) {
+      pt.name = newName.trim();
+      renderVertexEditor();
+      render();
+    }
+    return;
+  }
+
+  const lineStyle = document.querySelector('input[name="lineStyle"]:checked').value;
+  state.selectedPts.push(pt);
+
+  if (state.tool === 'segment' && state.selectedPts.length === 2) {
+    state.auxLines.push({ p1: state.selectedPts[0], p2: state.selectedPts[1], color: state.color, dashed: lineStyle === 'dashed', isInfinite: false });
+    state.selectedPts = [];
+  } else if (state.tool === 'line' && state.selectedPts.length === 2) {
+    state.auxLines.push({ p1: state.selectedPts[0], p2: state.selectedPts[1], color: state.color, dashed: lineStyle === 'dashed', isInfinite: true });
+    state.selectedPts = [];
+  } else if (state.tool === 'intersect') {
+    if (state.selectedPts.length === 2) {
+      document.getElementById('statusBar').textContent = `Đã chọn đường thẳng (${state.selectedPts[0].name}${state.selectedPts[1].name}). Hãy chọn tiếp 2 điểm của đường thẳng thứ hai.`;
+    } else if (state.selectedPts.length === 4) {
+      const [A, B, C, D] = state.selectedPts;
+      const res = intersectLines3D(A, B, C, D);
+      if (res.status === 'ok') {
+        const name = 'I' + (state.auxPoints.filter(p => p.isIntersect).length + 1);
+        state.auxPoints.push({ name, x: res.point.x, y: res.point.y, z: res.point.z, isAux: true, isIntersect: true });
+        renderVertexEditor();
+        document.getElementById('statusBar').textContent = `Tìm thấy giao điểm ${name} của ${A.name}${B.name} và ${C.name}${D.name}!`;
+      } else if (res.status === 'parallel') {
+        document.getElementById('statusBar').textContent = `Hai đường thẳng ${A.name}${B.name} và ${C.name}${D.name} SONG SONG (không có giao điểm).`;
+      } else {
+        document.getElementById('statusBar').textContent = `Hai đường thẳng ${A.name}${B.name} và ${C.name}${D.name} CHÉO NHAU trong không gian (không cắt nhau).`;
+      }
+      state.selectedPts = [];
+    }
+  } else if (state.tool === 'midpoint' && state.selectedPts.length === 2) {
+    const [p1, p2] = state.selectedPts;
+    const name = 'M' + (state.auxPoints.length + 1);
+    state.auxPoints.push({ name, x: (p1.x+p2.x)/2, y: (p1.y+p2.y)/2, z: (p1.z+p2.z)/2, isAux: true });
+    state.selectedPts = [];
+    renderVertexEditor();
+  } else if (state.tool === 'centroid' && state.selectedPts.length === 3) {
+    const [p1, p2, p3] = state.selectedPts;
+    const name = 'G' + (state.auxPoints.length + 1);
+    state.auxPoints.push({ name, x: (p1.x+p2.x+p3.x)/3, y: (p1.y+p2.y+p3.y)/3, z: (p1.z+p2.z+p3.z)/3, isAux: true });
+    state.selectedPts = [];
+    renderVertexEditor();
+  } else if (state.tool === 'poly' && state.selectedPts.length === 3) {
+    state.auxPolys.push({ pts: [...state.selectedPts], color: state.color });
+    state.selectedPts = [];
+  }
+  render();
+}
+
+function setTool(t) {
+  state.tool = t; state.selectedPts = [];
+  document.querySelectorAll('.tool-grid .btn').forEach(b => b.classList.remove('active'));
+  const el = document.getElementById('tool_' + t);
+  if (el) el.classList.add('active');
+  const msgs = {
+    rotate: 'Kéo chuột để xoay 3D. Cuộn chuột để phóng to / thu nhỏ.',
+    rename: 'Nhấn trực tiếp vào bất kỳ đỉnh hoặc điểm phụ nào trên hình để đổi tên.',
+    point: 'Nhấn lên 1 cạnh để đặt điểm trên cạnh đó, hoặc nhấn vùng trống để đặt điểm trên đáy.',
+    segment: 'Nhấn chọn 2 điểm để nối đoạn thẳng.',
+    line: 'Nhấn chọn 2 điểm để vẽ đường thẳng đi qua 2 điểm (kéo dài về 2 phía).',
+    intersect: 'Chọn lần lượt 4 điểm: 2 điểm của đường thứ nhất và 2 điểm của đường thứ hai để tìm giao điểm.',
+    midpoint: 'Nhấn chọn 2 điểm để lấy trung điểm.',
+    centroid: 'Nhấn chọn 3 điểm để dựng trọng tâm tam giác.',
+    poly: 'Nhấn chọn 3 điểm để tô mặt phẳng thiết diện.'
+  };
+  document.getElementById('statusBar').textContent = msgs[t] || '';
+  render();
+}
+
+function setColor(c, el) {
+  state.color = c;
+  document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function undoAux() {
+  if (state.auxLines.length) state.auxLines.pop();
+  else if (state.auxPolys.length) state.auxPolys.pop();
+  else if (state.auxPoints.length) {
+    state.auxPoints.pop();
+    renderVertexEditor();
+  }
+  render();
+}
+
+function clearAux() {
+  state.auxPoints = []; state.auxLines = []; state.auxPolys = []; state.selectedPts = [];
+  renderVertexEditor();
+  render();
+}
+
+function setSGKView() {
+  state.sgkMode = true; state.locked = false;
+  document.getElementById('btnSGKMode').classList.add('active');
+  document.getElementById('btnFreeMode').classList.remove('active');
+  render();
+}
+
+function toggleLock() {
+  state.sgkMode = false;
+  document.getElementById('btnSGKMode').classList.remove('active');
+  document.getElementById('btnFreeMode').classList.add('active');
+  render();
+}
+
+function togglePresent() {
+  document.body.classList.toggle('present-mode');
+  setTimeout(resize, 60);
+}
+
+function changeShape(val) {
+  state.shape = val;
+  clearAux();
+  buildShape(false);
+}
+
+function updateParams() {
+  state.a = parseFloat(document.getElementById('inpA').value) || 4;
+  state.b = parseFloat(document.getElementById('inpB').value) || 3;
+  state.h = parseFloat(document.getElementById('inpH').value) || 5;
+  buildShape(true);
+}
+
+function exportPNG() {
+  const link = document.createElement('a');
+  link.download = `hinh-khong-gian-${state.shape}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+
+// Kho bài tập mẫu GDPT 2018
+const EXERCISES = [
+  {
+    id: 1, title: 'Bài 1: Chứng minh đường thẳng vuông góc mặt phẳng', shape: 'chop_sa_vuong',
+    problem: 'Cho hình chóp S.ABCD có đáy ABCD là hình chữ nhật, SA ⊥ (ABCD). Chứng minh BC ⊥ (SAB).',
+    steps: [
+      { text: 'Bước 1: Do ABCD là hình chữ nhật nên BC ⊥ AB tại B.', draw: () => {} },
+      { text: 'Bước 2: Vì SA ⊥ (ABCD) và BC ⊂ (ABCD) nên SA ⊥ BC.', draw: () => {} },
+      { text: 'Bước 3: Trong (SAB), AB ∩ SA = A nên BC ⊥ (SAB) (đpcm).', draw: () => {
+        state.auxLines.push({ p1: state.vertices[1], p2: state.vertices[2], color: '#DC2626', dashed: false });
+        state.auxPolys.push({ pts: [state.vertices[4], state.vertices[0], state.vertices[1]], color: '#0D9488' });
+      }}
+    ]
+  },
+  {
+    id: 2, title: 'Bài 2: Tìm thiết diện qua trọng tâm & song song đáy', shape: 'chop_tu_giac_deu',
+    problem: 'Cho hình chóp tứ giác đều S.ABCD. Gọi M, N lần lượt là trung điểm của SA, SC. Xác định vị trí giao tuyến của (BMN) với mặt phẳng đáy.',
+    steps: [
+      { text: 'Bước 1: Lấy M là trung điểm SA, N là trung điểm SC.', draw: () => {
+        const S = state.vertices[4], A = state.vertices[0], C = state.vertices[2];
+        state.auxPoints.push({ name: 'M', x:(S.x+A.x)/2, y:(S.y+A.y)/2, z:(S.z+A.z)/2, isAux:true });
+        state.auxPoints.push({ name: 'N', x:(S.x+C.x)/2, y:(S.y+C.y)/2, z:(S.z+C.z)/2, isAux:true });
+        renderVertexEditor();
+      }},
+      { text: 'Bước 2: Nối MN. Trong tam giác SAC, MN // AC.', draw: () => {
+        if (state.auxPoints.length >= 2) {
+          state.auxLines.push({ p1: state.auxPoints[0], p2: state.auxPoints[1], color: '#DC2626', dashed: true });
+        }
+      }},
+      { text: 'Bước 3: Tô thiết diện tam giác BMN.', draw: () => {
+        if (state.auxPoints.length >= 2) {
+          state.auxPolys.push({ pts: [state.vertices[1], state.auxPoints[0], state.auxPoints[1]], color: '#D97706' });
+        }
+      }}
+    ]
+  },
+  {
+    id: 3, title: 'Bài 3: Đường chéo hình hộp chữ nhật', shape: 'hop_chu_nhat',
+    problem: 'Cho hình hộp chữ nhật ABCD.A\'B\'C\'D\' có AB = 4, AD = 3, AA\' = 5. Tính độ dài đường chéo AC\'.',
+    steps: [
+      { text: 'Bước 1: Kẻ đường chéo đáy AC. Theo Pytago: AC = √(4² + 3²) = 5.', draw: () => {
+        state.auxLines.push({ p1: state.vertices[0], p2: state.vertices[2], color: '#0D9488', dashed: true });
+      }},
+      { text: 'Bước 2: Kẻ đường chéo không gian AC\'. Xét ΔACC\' vuông tại C.', draw: () => {
+        state.auxLines.push({ p1: state.vertices[0], p2: state.vertices[6], color: '#DC2626', dashed: true });
+      }},
+      { text: 'Bước 3: AC\' = √(AC² + CC\'²) = √(5² + 5²) = 5√2.', draw: () => {} }
+    ]
+  }
+];
+
+function renderExList() {
+  const el = document.getElementById('exerciseList');
+  el.innerHTML = EXERCISES.map(ex => `
+    <div class="exercise-item ${state.activeEx && state.activeEx.id === ex.id ? 'active' : ''}" onclick="loadEx(${ex.id})">
+      <strong>${ex.title}</strong>
+    </div>
+  `).join('');
+}
+
+function loadEx(id) {
+  const ex = EXERCISES.find(e => e.id === id);
+  state.activeEx = ex;
+  state.stepIdx = 0;
+  document.getElementById('shapeSelect').value = ex.shape;
+  state.shape = ex.shape;
+  clearAux();
+  buildShape(false);
+  document.getElementById('exProblem').textContent = ex.problem;
+  document.getElementById('stepText').textContent = 'Nhấn "Bước sau ▶" để bắt đầu trình chiếu lời giải.';
+  document.getElementById('stepCounter').textContent = `0/${ex.steps.length}`;
+  renderExList();
+}
+
+function nextStep() {
+  if (!state.activeEx) return;
+  if (state.stepIdx < state.activeEx.steps.length) {
+    const s = state.activeEx.steps[state.stepIdx];
+    s.draw();
+    state.stepIdx++;
+    document.getElementById('stepText').textContent = s.text;
+    document.getElementById('stepCounter').textContent = `${state.stepIdx}/${state.activeEx.steps.length}`;
+    render();
+  }
+}
+
+function prevStep() {
+  if (!state.activeEx || state.stepIdx <= 0) return;
+  const target = state.stepIdx - 1;
+  clearAux();
+  for (let i = 0; i < target; i++) state.activeEx.steps[i].draw();
+  state.stepIdx = target;
+  document.getElementById('stepText').textContent = target === 0 ? 'Bắt đầu lại.' : state.activeEx.steps[target - 1].text;
+  document.getElementById('stepCounter').textContent = `${state.stepIdx}/${state.activeEx.steps.length}`;
+  render();
+}
+
+buildShape(false);
+renderExList();
+resize();
+</script>
+</body>
+</html>
